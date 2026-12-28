@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>家藏书阁 · 手机扫码台</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='10' fill='%23B84A39'/%3E%3Crect x='9' y='9' width='46' height='46' rx='6' fill='none' stroke='%23FAF7F2' stroke-width='2' stroke-opacity='0.65'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-size='34' font-family='serif' font-weight='700' fill='%23FAF7F2'%3E%E8%97%8F%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/mobile.css?v=1">
+</head>
+<body>
+  <div class="mobile-shell">
+    <!-- Sticky Header & Default Shelf Bar -->
+    <header class="sticky-top">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">阁</span>
+          <div class="brand-text">
+            <span class="brand-title">家藏书阁</span>
+            <span class="brand-sub">手机扫码入库 · 防重查书</span>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span id="conn-pill" class="status-pill" title="服务器连接状态">
+            <span class="dot"></span>
+            <span id="conn-label">连接中</span>
+          </span>
+          <button id="btn-sound" class="icon-btn" type="button" title="音效与震动开关" aria-label="音效与震动开关">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <button id="btn-theme" class="icon-btn" type="button" title="切换深色/浅色主题" aria-label="切换深色/浅色主题">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <a href="/" class="icon-btn" title="进入电脑版书库" aria-label="进入电脑版书库">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Sticky Default Shelf Selector -->
+      <div class="shelf-bar">
+        <label class="shelf-label" for="shelf-select">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          默认书架
+        </label>
+        <div class="shelf-select-wrap">
+          <select id="shelf-select" class="shelf-select" aria-label="选择默认入库书架位置">
+            <option value="">暂不指定书架</option>
+          </select>
+          <svg class="shelf-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Offline Queue Sticky Banner -->
+      <div id="offline-queue-bar" class="offline-queue-bar" hidden>
+        <div class="offline-queue-text">
+          <span id="offline-queue-badge">离线暂存 0 本</span>
+        </div>
+        <div class="offline-queue-actions">
+          <button id="btn-view-queue" class="btn-mini" type="button">明细</button>
+          <button id="btn-sync-queue" class="btn-sync" type="button">一键同步</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mode Switch: Direct Check-in / Push to PC / Anti-Duplicate Lookup -->
+    <nav class="mode-tabs" role="tablist" aria-label="手机端功能模式">
+      <button class="mode-tab active" type="button" role="tab" aria-selected="true" data-mode="checkin">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7V4h3"></path><path d="M20 7V4h-3"></path>
+          <path d="M4 17v3h3"></path><path d="M20 17v3h-3"></path>
+          <line x1="7" y1="12" x2="17" y2="12"></line>
+        </svg>
+        <span>直接入库</span>
+      </button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="push">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+        </svg>
+        <span>推至电脑大屏</span>
+      </button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="lookup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span>防重查书</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- Shared Live Camera Section (stays mounted & running across Check-In / Push / Lookup!) -->
+      <section id="shared-camera-section" class="camera-section" aria-label="实时扫码镜头">
+        <div id="mode-hint" class="mode-hint">
+          <span><strong>直接入库：</strong>扫到图书 ISBN 条码立即记入上方选定书架</span>
+        </div>
+
+        <!-- Live Camera Viewfinder -->
+        <div id="viewfinder-card" class="viewfinder-card">
+          <div id="scanner-viewport" class="scanner-viewport"></div>
+
+          <div class="viewfinder-overlay">
+            <div class="scan-frame" aria-hidden="true">
+              <span class="corner c-tl"></span>
+              <span class="corner c-tr"></span>
+              <span class="corner c-bl"></span>
+              <span class="corner c-br"></span>
+              <span class="scan-laser"></span>
+            </div>
+            <div id="focus-ring" class="focus-ring" hidden aria-hidden="true"></div>
+          </div>
+
+          <div class="viewfinder-caption">
+            <span id="vf-status-pill" class="vf-pill">准备就绪 · 支持 ISBN 条码连扫</span>
+          </div>
+
+          <div class="vf-controls">
+            <button id="btn-zoom" class="vf-btn" type="button" hidden disabled title="切换变焦倍率 (1x / 1.5x / 2x)">
+              <span id="zoom-label">1x</span>
+            </button>
+            <button id="btn-torch" class="vf-btn" type="button" disabled title="手电筒补光">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+              <span>补光</span>
+            </button>
+            <button id="btn-camera-toggle" class="vf-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span id="camera-toggle-label">开启</span>
+            </button>
+          </div>
+
+          <!-- Idle / HTTP Fallback Overlay -->
+          <div id="vf-idle" class="vf-idle">
+            <p id="vf-idle-title" class="vf-idle-title">对准书背 ISBN 条码连续扫描</p>
+            <p id="vf-idle-desc" class="vf-idle-desc">本地 WASM 高速解码 + 双帧校验防误读，支持点击画面对焦与变焦，扫完即刻换下一本。</p>
+            <div id="vf-idle-actions" class="vf-idle-actions">
+              <button id="btn-start-camera" class="btn-vf-primary" type="button">开启实时摄像头</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Feedback Banner -->
+        <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden>
+          <span id="feedback-text" class="feedback-text"></span>
+          <button id="feedback-action" class="btn-mini accent" type="button" hidden></button>
+        </div>
+      </section>
+
+      <!-- Check-In / Push Panel -->
+      <section id="panel-scanner" class="panel" aria-label="条码入库与记录">
+        <!-- Photo Fallback & Manual Entry -->
+        <div class="action-stack">
+          <input id="photo-file-input" class="sr-only" type="file" accept="image/*" capture="environment">
+          <button id="btn-photo-scan" class="btn-photo-fallback" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span id="btn-photo-label">拍照识别条码 (无需HTTPS)</span>
+          </button>
+
+          <form id="manual-isbn-form" class="manual-form" autocomplete="off">
+            <input
+              id="manual-isbn-input"
+              class="text-input"
+              type="text"
+              inputmode="numeric"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="手动输入 ISBN（如 9787536692930）"
+              aria-label="手动输入 ISBN 条码"
+            >
+            <button id="btn-manual-submit" class="btn-submit" type="submit">入库</button>
+          </form>
+          <div id="manual-parse-preview" class="parse-preview" hidden></div>
+        </div>
+
+        <!-- Recent Scan History -->
+        <div class="section-head" style="margin-top: 14px;">
+          <h2 class="section-title">
+            最近扫码记录
+            <span id="history-count" class="count-chip">0</span>
+            <span id="inflight-badge" class="count-chip inflight" hidden>识别中 0</span>
+          </h2>
+          <button id="btn-clear-history" class="link-btn" type="button">清空列表</button>
+        </div>
+
+        <div id="history-list" class="book-list"></div>
+      </section>
+
+      <!-- Anti-Duplicate Lookup Panel (sits right below shared live camera viewfinder) -->
+      <section id="panel-lookup" class="panel" hidden aria-label="防重查书">
+        <div class="lookup-card">
+          <div class="lookup-search-row">
+            <input
+              id="lookup-input"
+              class="text-input search-input"
+              type="search"
+              placeholder="输入书名、作者、出版社或 ISBN 查重..."
+              aria-label="搜索已有藏书"
+            >
+            <input id="lookup-photo-input" class="sr-only" type="file" accept="image/*" capture="environment">
+            <button id="btn-lookup-photo" class="btn-lookup-photo" type="button" title="拍书背条码立即查重">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>拍码查重</span>
+            </button>
+          </div>
+          <div style="font-size: 12px; color: var(--ink-muted);">
+            可直接用上方镜头连续扫码查重，或输入关键词 / 点「拍码查重」秒查家里有没有这本书。
+          </div>
+        </div>
+
+        <div id="lookup-verdict" hidden style="margin-top: 10px;"></div>
+
+        <div class="section-head" style="margin-top: 12px;">
+          <h2 class="section-title">
+            检索结果
+            <span id="lookup-count" class="count-chip">0</span>
+          </h2>
+          <button id="btn-lookup-clear" class="link-btn" type="button">清空</button>
+        </div>
+
+        <div id="lookup-list" class="book-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Offline Queue Inspection Sheet -->
+  <div id="queue-sheet" class="sheet-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="queue-sheet-title">
+    <div class="sheet-dialog">
+      <div class="sheet-head">
+        <h3 id="queue-sheet-title">离线暂存队列</h3>
+        <button id="btn-close-queue" class="icon-btn" type="button" aria-label="关闭">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div id="queue-sheet-list" class="sheet-list"></div>
+      <div class="sheet-footer">
+        <button id="btn-sheet-clear" class="btn-mini" type="button">清空队列</button>
+        <button id="btn-sheet-sync" class="btn-sync" type="button">立即同步全部</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/vendor/zbar-wasm.js?v=1"></script>
+  <script src="/static/vendor/html5-qrcode.min.js"></script>
+  <script src="/static/js/scanner.js?v=1"></script>
+  <script src="/static/js/mobile-app.js?v=1"></script>
+</body>
+</html>
